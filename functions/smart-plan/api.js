@@ -6,9 +6,10 @@ const phone=v=>String(v||'').replace(/[\s()-]/g,'');
 const email=v=>String(v||'').trim().toLowerCase();
 const cutoff=()=>new Date(Date.now()-86400000).toISOString();
 async function expire(env){await env.DB.prepare("UPDATE registrations SET status='EXPIRED',seat_status='RELEASED' WHERE course_code=? AND session_id=? AND status='WAITING_PAYMENT' AND created_at<?").bind(CODE,SESSION,cutoff()).run();}
-async function config(env){const rows=(await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('SMART_PLAN_PUBLIC_REGISTRATION_OPEN','SMART_PLAN_BANK','SMART_PLAN_ACCOUNT_NAME','SMART_PLAN_ACCOUNT_NUMBER')").all()).results;return Object.fromEntries(rows.map(r=>[r.key,r.value]));}
+async function config(env){const rows=(await env.DB.prepare("SELECT key,value FROM settings WHERE key IN ('SMART_PLAN_PUBLIC_REGISTRATION_OPEN','SMART_PLAN_BANK','SMART_PLAN_ACCOUNT_NAME','SMART_PLAN_ACCOUNT_NUMBER','SMART_PLAN_LINE_GROUP_URL','SMART_PLAN_LINE_GROUP_QR')").all()).results;return Object.fromEntries(rows.map(r=>[r.key,r.value]));}
 async function identity(env,id,contact){id=String(id||'').trim();if(!/^SP-[A-F0-9]{20}$/.test(id)||!contact)return null;const r=await env.DB.prepare('SELECT * FROM registrations WHERE registration_id=? AND course_code=? AND session_id=?').bind(id,CODE,SESSION).first();return r&&((String(contact).includes('@')&&email(r.email)===email(contact))||(!String(contact).includes('@')&&phone(r.phone)===phone(contact)))?r:null;}
-async function paymentInfo(env,r){const c=await config(env);return {registrationId:r.registration_id,status:r.status,fee:990,expiresAt:new Date(new Date(r.created_at).getTime()+86400000).toISOString(),bank:c.SMART_PLAN_BANK,accountName:c.SMART_PLAN_ACCOUNT_NAME,accountNumber:c.SMART_PLAN_ACCOUNT_NUMBER};}
+function groupInfo(c,status){if(!['PAYMENT_REVIEW','CONFIRMED'].includes(status)||!/^https:\/\/line\.me\/R\/ti\/g\/[A-Za-z0-9_-]+$/.test(c.SMART_PLAN_LINE_GROUP_URL||''))return {};const rows=String(c.SMART_PLAN_LINE_GROUP_QR||'').split(',');return {lineGroupUrl:c.SMART_PLAN_LINE_GROUP_URL,lineGroupQr:rows.length===37&&rows.every(x=>/^[0-9a-f]{1,10}$/.test(x))?rows:[]};}
+async function paymentInfo(env,r){const c=await config(env);return {...groupInfo(c,r.status),registrationId:r.registration_id,status:r.status,fee:990,expiresAt:new Date(new Date(r.created_at).getTime()+86400000).toISOString(),bank:c.SMART_PLAN_BANK,accountName:c.SMART_PLAN_ACCOUNT_NAME,accountNumber:c.SMART_PLAN_ACCOUNT_NUMBER};}
 async function readBody(req){if(Number(req.headers.get('content-length')||0)>8192)throw new ApiError('ข้อมูลใหญ่เกินกำหนด',413);const raw=await req.text();if(raw.length>8192)throw new ApiError('ข้อมูลใหญ่เกินกำหนด',413);try{return JSON.parse(raw)}catch{throw new ApiError('ข้อมูลไม่ถูกต้อง',400)}}
 function validFile(bytes,type){return (type==='image/jpeg'&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255)||(type==='image/png'&&[137,80,78,71,13,10,26,10].every((x,i)=>bytes[i]===x))||(type==='application/pdf'&&[37,80,68,70,45].every((x,i)=>bytes[i]===x));}
 export async function onRequest({request,env}) {
@@ -61,7 +62,7 @@ export async function onRequest({request,env}) {
  }catch(e){await env.SMART_PLAN_SLIPS.delete(key);throw e}
  if(result[0].meta.changes!==1){await env.SMART_PLAN_SLIPS.delete(key);return reply('ไม่สามารถแนบสลิปได้ สถานะใบสมัครเปลี่ยนแล้ว',409)}
  await audit(env,'SMART_PLAN_SLIP_UPLOADED',r.registration_id,'PUBLIC',SESSION,'PAYMENT_REVIEW');
- return json({registrationId:r.registration_id,status:'PAYMENT_REVIEW'});
+ return json({registrationId:r.registration_id,status:'PAYMENT_REVIEW',...groupInfo(await config(env),'PAYMENT_REVIEW')});
  }
  if(action)return reply('Not found',404);
  const row=await env.DB.prepare("SELECT s.capacity,(SELECT COUNT(*) FROM registrations r WHERE r.course_code=s.course_code AND r.session_id=s.session_id AND r.seat_status='RESERVED') AS reserved FROM sessions s WHERE s.course_code=? AND s.session_id=?").bind(CODE,SESSION).first();
