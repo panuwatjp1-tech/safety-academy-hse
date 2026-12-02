@@ -1,4 +1,5 @@
-import {json,requireAdmin,ApiError,audit} from '../_lib/db.js';
+import {json,ApiError,audit} from '../_lib/db.js';
+import {requireOwner} from '../_lib/smart-plan-owner.js';
 const CODE='SMART-PLAN', SESSION='1', MAX=8*1024*1024;
 const statuses=['WAITING_PAYMENT','PAYMENT_REVIEW','CONFIRMED','PAYMENT_REJECTED','EXPIRED','CANCELLED'];
 const reply=(message,status=400)=>json({message},status);
@@ -19,7 +20,7 @@ export async function onRequest({request,env}) {
  if(method==='POST'&&request.headers.get('origin')!==u.origin)return reply('Invalid origin',403);
  await expire(env);
  if(action==='admin-list'||action==='admin-slip'||action==='admin-review'){
- await requireAdmin(env,(request.headers.get('authorization')||'').replace(/^Bearer /,''));
+ await requireOwner(env,(request.headers.get('authorization')||'').replace(/^Bearer /,''));
  if(action==='admin-list'&&method==='GET'){
  const list=(await env.DB.prepare("SELECT registration_id,name,email,phone,status,seat_status,created_at,slip_file_id,note FROM registrations WHERE course_code=? AND session_id=? ORDER BY created_at DESC").bind(CODE,SESSION).all()).results;
  return json({registrations:list.map(r=>({...r,slip_file_id:!!r.slip_file_id})),capacity:10});
