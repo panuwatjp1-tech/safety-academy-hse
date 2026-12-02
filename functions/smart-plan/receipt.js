@@ -25,7 +25,8 @@ return json({status:receipt?(receipt.sent_at?'SENT':'ISSUED'):(reg.status==='CON
 await requireAdmin(env,(request.headers.get('authorization')||'').replace(/^Bearer /,''));
 if(action==='list'&&method==='GET'){
 const rows=(await env.DB.prepare("SELECT r.registration_id,r.name,r.status,r.course_name,r.session_date,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.registration_id=r.registration_id AND p.status='CONFIRMED'),0) AS amount,s.seq,s.issued_year,s.sent_at FROM registrations r LEFT JOIN smart_plan_receipts s ON s.registration_id=r.registration_id WHERE r.course_code=? AND r.session_id=? ORDER BY r.created_at DESC").bind(CODE,SESSION).all()).results;
-return json({rows:rows.map(r=>({...r,receiptNo:r.seq?formatNo(r):null}))});
+let issuer=null;const profile=await env.DB.prepare("SELECT value FROM settings WHERE key='SMART_PLAN_RECEIPT_ISSUER'").first();if(profile?.value){try{const p=JSON.parse(profile.value);issuer={issuerName:clean(p.issuerName,120),issuerAddress:clean(p.issuerAddress,300),issuerTax:tax(p.issuerTax)};}catch{}}
+return json({rows:rows.map(r=>({...r,receiptNo:r.seq?formatNo(r):null})),issuer});
 }
 const id=clean(d.registrationId||u.searchParams.get('id'),80);
 const reg=await getReg(env,id);if(!reg)return err('ไม่พบใบสมัคร',404);
@@ -34,7 +35,7 @@ if(action==='issue'&&method==='POST'){
 const existing=await getReceipt(env,id);if(existing)return json(doc(existing));
 const amount=await getAmount(env,id);if(reg.status!=='CONFIRMED'||!Number.isSafeInteger(amount)||amount<=0)return err('ต้องยืนยันการรับชำระเงินจริงก่อนออกใบเสร็จ',409);
 const issuerName=clean(d.issuerName,120),issuerAddress=clean(d.issuerAddress,300),issuerTax=tax(d.issuerTax),payerName=clean(d.payerName,160),payerAddress=clean(d.payerAddress,300),payerTax=tax(d.payerTax),paidDate=clean(d.paidDate,10),method=clean(d.method,30),signature=String(d.signature||'');
-const now=new Date(),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+const now=new Date(),parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now),today=['year','month','day'].map(k=>parts.find(x=>x.type===k).value).join('-');
 if(!issuerName||!issuerAddress||!validTax(issuerTax)||!payerName||(payerTax&&!validTax(payerTax))||!/^\d{4}-\d{2}-\d{2}$/.test(paidDate)||Number.isNaN(Date.parse(paidDate))||new Date(paidDate).toISOString().slice(0,10)!==paidDate||paidDate>today||!['โอนเงิน','เงินสด','พร้อมเพย์','เช็ค','อื่น ๆ'].includes(method)||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signature)||signature.length>120000||d.approve!==true)return err('กรอกข้อมูลให้ครบ ตรวจเลขภาษี วันที่รับเงิน และลงลายมือชื่อก่อนอนุมัติ');
 const snap=JSON.stringify({issuerName,issuerAddress,issuerTax,payerName,payerAddress,payerTax,paidDate,method,signature,participant:reg.name,registrationId:id,courseName:reg.course_name||'AI SMART PLAN — แผนงานอัจฉริยะด้วย AI',sessionDate:reg.session_date||'12 ธันวาคม 2569'});
 const year=Number(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric'}).format(now))+543;
