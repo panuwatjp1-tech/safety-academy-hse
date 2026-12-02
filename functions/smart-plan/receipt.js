@@ -5,6 +5,7 @@ const err=(message,status=400)=>json({message},status);
 const clean=(v,n)=>String(v??'').trim().slice(0,n);
 const formatNo=r=>'SP-'+r.issued_year+'-'+String(r.seq).padStart(6,'0');
 function doc(r){return {receiptNo:formatNo(r),issuedAt:r.issued_at,sentAt:r.sent_at,amount:r.amount,...JSON.parse(r.snapshot)};}
+const savedSignature=async env=>{const r=await env.DB.prepare("SELECT value FROM settings WHERE key='SMART_PLAN_RECEIPT_SIGNATURE'").first();const v=String(r?.value||'');return /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=120000?v:'';};
 const getReceipt=(env,id)=>env.DB.prepare('SELECT * FROM smart_plan_receipts WHERE registration_id=?').bind(id).first();
 const getReg=(env,id)=>env.DB.prepare('SELECT registration_id,name,status,course_name,session_date FROM registrations WHERE registration_id=? AND course_code=? AND session_id=?').bind(id,CODE,SESSION).first();
 const getAmount=async(env,id)=>Number((await env.DB.prepare("SELECT COALESCE(SUM(amount),0) AS amount FROM payments WHERE registration_id=? AND status='CONFIRMED'").bind(id).first())?.amount||0);
@@ -28,7 +29,7 @@ if(action==='list'&&method==='GET'){
 const rows=(await env.DB.prepare("SELECT r.registration_id,r.name,r.status,r.course_name,r.session_date,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.registration_id=r.registration_id AND p.status='CONFIRMED'),0) AS amount,s.seq,s.issued_year,s.sent_at FROM registrations r LEFT JOIN smart_plan_receipts s ON s.registration_id=r.registration_id WHERE r.course_code=? AND r.session_id=? ORDER BY r.created_at DESC").bind(CODE,SESSION).all()).results;
 let issuer=null;const profile=await env.DB.prepare("SELECT value FROM settings WHERE key='SMART_PLAN_RECEIPT_ISSUER'").first();if(profile?.value){try{const p=JSON.parse(profile.value);issuer={issuerName:clean(p.issuerName,120),issuerAddress:clean(p.issuerAddress,300),issuerTax:tax(p.issuerTax)};}catch{}}
 if(!issuer){const previous=await env.DB.prepare("SELECT snapshot FROM smart_plan_receipts ORDER BY seq DESC LIMIT 1").first();if(previous){try{const p=JSON.parse(previous.snapshot);issuer={issuerName:clean(p.issuerName,120),issuerAddress:clean(p.issuerAddress,300),issuerTax:tax(p.issuerTax)};}catch{}}}
-return json({rows:rows.map(r=>({...r,receiptNo:r.seq?formatNo(r):null})),issuer});
+return json({rows:rows.map(r=>({...r,receiptNo:r.seq?formatNo(r):null})),issuer,signature:await savedSignature(env)});
 }
 const id=clean(d.registrationId||u.searchParams.get('id'),80);
 const reg=await getReg(env,id);if(!reg)return err('ไม่พบใบสมัคร',404);
@@ -36,7 +37,7 @@ if(action==='get'&&method==='GET'){const r=await getReceipt(env,id);return r?jso
 if(action==='issue'&&method==='POST'){
 const existing=await getReceipt(env,id);if(existing)return json(doc(existing));
 const amount=await getAmount(env,id);if(reg.status!=='CONFIRMED'||!Number.isSafeInteger(amount)||amount<=0)return err('ต้องยืนยันการรับชำระเงินจริงก่อนออกใบเสร็จ',409);
-const issuerName=clean(d.issuerName,120),issuerAddress=clean(d.issuerAddress,300),issuerTax=tax(d.issuerTax),payerName=clean(d.payerName,160),payerAddress=clean(d.payerAddress,300),payerTax=tax(d.payerTax),paidDate=clean(d.paidDate,10),method=clean(d.method,30),signature=String(d.signature||'');
+const issuerName=clean(d.issuerName,120),issuerAddress=clean(d.issuerAddress,300),issuerTax=tax(d.issuerTax),payerName=clean(d.payerName,160),payerAddress=clean(d.payerAddress,300),payerTax=tax(d.payerTax),paidDate=clean(d.paidDate,10),method=clean(d.method,30),signature=(await savedSignature(env))||String(d.signature||'');
 const now=new Date(),parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now),today=['year','month','day'].map(k=>parts.find(x=>x.type===k).value).join('-');
 if(!issuerName||!issuerAddress||!validTax(issuerTax)||!payerName||(payerTax&&!validTax(payerTax))||!/^\d{4}-\d{2}-\d{2}$/.test(paidDate)||Number.isNaN(Date.parse(paidDate))||new Date(paidDate).toISOString().slice(0,10)!==paidDate||paidDate>today||!['โอนเงิน','เงินสด','พร้อมเพย์','เช็ค','อื่น ๆ'].includes(method)||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(signature)||signature.length>120000||d.approve!==true)return err('กรอกข้อมูลให้ครบ ตรวจเลขภาษี วันที่รับเงิน และลงลายมือชื่อก่อนอนุมัติ');
 const snap=JSON.stringify({issuerName,issuerAddress,issuerTax,payerName,payerAddress,payerTax,paidDate,method,signature,participant:reg.name,registrationId:id,courseName:reg.course_name||'AI SMART PLAN — แผนงานอัจฉริยะด้วย AI',sessionDate:reg.session_date||'12 ธันวาคม 2569'});
