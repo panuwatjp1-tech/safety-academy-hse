@@ -1,4 +1,5 @@
-import {json,requireAdmin,identifyLearner,ApiError,audit} from '../_lib/db.js';
+import {json,identifyLearner,ApiError,audit} from '../_lib/db.js';
+import {requireOwner} from '../_lib/smart-plan-owner.js';
 const CODE='SMART-PLAN',SESSION='1';
 const err=(message,status=400)=>json({message},status);
 const clean=(v,n)=>String(v??'').trim().slice(0,n);
@@ -22,7 +23,7 @@ if(reg.course_code!==CODE||String(reg.session_id)!==SESSION)return err('ไม�
 const receipt=await getReceipt(env,reg.registration_id);
 return json({status:receipt?(receipt.sent_at?'SENT':'ISSUED'):(reg.status==='CONFIRMED'?'READY':'WAITING'),receiptNo:receipt?formatNo(receipt):null,sentAt:receipt?.sent_at||null});
 }
-await requireAdmin(env,(request.headers.get('authorization')||'').replace(/^Bearer /,''));
+await requireOwner(env,(request.headers.get('authorization')||'').replace(/^Bearer /,''));
 if(action==='list'&&method==='GET'){
 const rows=(await env.DB.prepare("SELECT r.registration_id,r.name,r.status,r.course_name,r.session_date,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.registration_id=r.registration_id AND p.status='CONFIRMED'),0) AS amount,s.seq,s.issued_year,s.sent_at FROM registrations r LEFT JOIN smart_plan_receipts s ON s.registration_id=r.registration_id WHERE r.course_code=? AND r.session_id=? ORDER BY r.created_at DESC").bind(CODE,SESSION).all()).results;
 let issuer=null;const profile=await env.DB.prepare("SELECT value FROM settings WHERE key='SMART_PLAN_RECEIPT_ISSUER'").first();if(profile?.value){try{const p=JSON.parse(profile.value);issuer={issuerName:clean(p.issuerName,120),issuerAddress:clean(p.issuerAddress,300),issuerTax:tax(p.issuerTax)};}catch{}}
