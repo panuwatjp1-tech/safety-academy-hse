@@ -1,0 +1,8 @@
+import {ApiError} from './db.js';
+const enc=new TextEncoder();
+export function randomHex(n=32){return [...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+export async function hash(v){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+export function equal(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
+export async function derive(password,salt){const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:100000},key,256);return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+export async function newOwnerSession(env){const token=randomHex();await env.DB.prepare('DELETE FROM smart_plan_owner_sessions WHERE expires_at<=?').bind(Date.now()).run();await env.DB.prepare('INSERT INTO smart_plan_owner_sessions(token_hash,expires_at) VALUES(?,?)').bind(await hash(token),Date.now()+8*3600000).run();return token;}
+export async function requireOwner(env,token){if(!/^[a-f0-9]{64}$/.test(token||''))throw new ApiError('กรุณาเข้าสู่ระบบผู้จัดอบรม',401);const row=await env.DB.prepare('SELECT token_hash FROM smart_plan_owner_sessions WHERE token_hash=? AND expires_at>?').bind(await hash(token),Date.now()).first();if(!row)throw new ApiError('กรุณาเข้าสู่ระบบผู้จัดอบรมใหม่',401);}
