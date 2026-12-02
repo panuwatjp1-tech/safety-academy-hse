@@ -26,6 +26,7 @@ await requireAdmin(env,(request.headers.get('authorization')||'').replace(/^Bear
 if(action==='list'&&method==='GET'){
 const rows=(await env.DB.prepare("SELECT r.registration_id,r.name,r.status,r.course_name,r.session_date,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.registration_id=r.registration_id AND p.status='CONFIRMED'),0) AS amount,s.seq,s.issued_year,s.sent_at FROM registrations r LEFT JOIN smart_plan_receipts s ON s.registration_id=r.registration_id WHERE r.course_code=? AND r.session_id=? ORDER BY r.created_at DESC").bind(CODE,SESSION).all()).results;
 let issuer=null;const profile=await env.DB.prepare("SELECT value FROM settings WHERE key='SMART_PLAN_RECEIPT_ISSUER'").first();if(profile?.value){try{const p=JSON.parse(profile.value);issuer={issuerName:clean(p.issuerName,120),issuerAddress:clean(p.issuerAddress,300),issuerTax:tax(p.issuerTax)};}catch{}}
+if(!issuer){const previous=await env.DB.prepare("SELECT snapshot FROM smart_plan_receipts ORDER BY seq DESC LIMIT 1").first();if(previous){try{const p=JSON.parse(previous.snapshot);issuer={issuerName:clean(p.issuerName,120),issuerAddress:clean(p.issuerAddress,300),issuerTax:tax(p.issuerTax)};}catch{}}}
 return json({rows:rows.map(r=>({...r,receiptNo:r.seq?formatNo(r):null})),issuer});
 }
 const id=clean(d.registrationId||u.searchParams.get('id'),80);
