@@ -19,7 +19,7 @@ export async function onRequest({request,env}) {
  if(!['GET','POST'].includes(method))return reply('Method not allowed',405);
  if(method==='POST'&&request.headers.get('origin')!==u.origin)return reply('Invalid origin',403);
  await expire(env);
- if(action==='admin-list'||action==='admin-slip'||action==='admin-review'){
+ if(action==='admin-list'||action==='admin-slip'||action==='admin-review'||action==='admin-confirm-received'){
  await requireOwner(env,(request.headers.get('authorization')||'').replace(/^Bearer /,''));
  if(action==='admin-list'&&method==='GET'){
  const list=(await env.DB.prepare("SELECT registration_id,name,email,phone,status,seat_status,created_at,slip_file_id,note FROM registrations WHERE course_code=? AND session_id=? ORDER BY created_at DESC").bind(CODE,SESSION).all()).results;
@@ -30,6 +30,16 @@ export async function onRequest({request,env}) {
  if(!r?.slip_file_id?.startsWith('smart-plan/'))return reply('ไม่พบสลิป',404);
  const f=await env.SMART_PLAN_SLIPS.get(r.slip_file_id);if(!f)return reply('ไม่พบสลิป',404);
  return new Response(f.body,{headers:{'content-type':f.httpMetadata?.contentType||'application/octet-stream','cache-control':'private, no-store','x-content-type-options':'nosniff','content-disposition':'inline'}});
+ }
+ if(action==='admin-confirm-received'&&method==='POST'){
+ const d=await readBody(request),id=String(d.registrationId||''),note=String(d.note||'').trim().slice(0,800);
+ if(d.confirmReceived!==true||d.amount!==990||!note)return reply('กรุณาตรวจสอบยอดเงิน 990 บาทและระบุหลักฐานการรับเงิน');
+ const now=new Date().toISOString(),pid=crypto.randomUUID(),memo='ผู้จัดอบรมตรวจสอบยอดเงินเข้าด้วยตนเอง: '+note;
+ const result=await env.DB.batch([
+ env.DB.prepare("INSERT INTO payments(payment_id,registration_id,amount,required_amount,status,reviewed_at,reviewed_by,note) SELECT ?,registration_id,990,990,'CONFIRMED',?,'OWNER',? FROM registrations r WHERE registration_id=? AND course_code=? AND session_id=? AND status='WAITING_PAYMENT' AND seat_status='RESERVED' AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.registration_id=r.registration_id)").bind(pid,now,memo,id,CODE,SESSION),
+ env.DB.prepare("UPDATE registrations SET status='CONFIRMED',seat_status='RESERVED',note=? WHERE registration_id=? AND course_code=? AND session_id=? AND status='WAITING_PAYMENT' AND EXISTS (SELECT 1 FROM payments p WHERE p.payment_id=? AND p.registration_id=registrations.registration_id AND p.status='CONFIRMED')").bind(memo,id,CODE,SESSION,pid)]);
+ if(result[0].meta.changes!==1||result[1].meta.changes!==1)return reply('ไม่สามารถยืนยันรายการนี้ได้ กรุณาโหลดข้อมูลใหม่',409);
+ await audit(env,'SMART_PLAN_OWNER_CONFIRMED_RECEIVED',id,'OWNER',SESSION,'CONFIRMED');return json({ok:true,status:'CONFIRMED',amount:990});
  }
  if(action==='admin-review'&&method==='POST'){
  const d=await readBody(request),id=String(d.registrationId||''),decision=String(d.decision||''),note=String(d.note||'').slice(0,1000);
