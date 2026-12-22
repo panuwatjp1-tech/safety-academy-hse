@@ -17,12 +17,14 @@
 .links{display:flex;gap:10px;flex-wrap:wrap}.pill{background:white;border:1px solid #d9e1f5;border-radius:999px;padding:11px 15px;font-size:13px;font-weight:700;text-decoration:none}.pill:hover,.card a:hover{text-decoration:underline}.footer{padding:30px 0;margin-top:40px;border-top:1px solid #dce4f3;color:#65769c;font-size:12px}.small{font-size:12px}.highlight{color:#66e4fc}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.builder{grid-template-columns:1fr}.navlinks a:not(.outline){display:none}.hero{padding:32px 25px}.hero:before{font-size:90px;right:4px;top:50px}.workshop{grid-template-columns:1fr}}
 @media(max-width:560px){.wrap{width:min(100% - 22px,1120px)}.grid,.steps{grid-template-columns:1fr}.nav{padding:12px 0}.identity small{font-size:10px}.hero{border-radius:20px;padding:28px 20px}.hero h1{font-size:34px}.hero p{font-size:14px}.btn{width:100%}.actions{width:100%}.card,.panel{padding:19px}.formcol,.outputcol{padding:20px}.section{margin-top:26px}.section-head h2{font-size:23px}}
+
+#categories .card a{display:inline-block;margin-top:8px}#categories .card{min-width:0}#categories{scroll-margin-top:12px}@media(max-width:600px){#categories .grid{grid-template-columns:1fr}#categories .card a{min-height:44px;display:flex;align-items:center}}
 </style>
 </head>
 <body>
 <header class="wrap nav">
  <a class="identity" href="/"><span class="mark">AI</span><span>ภนว | AI Guide<small>AI APP BUILDER · TEACHING HUB</small></span></a>
- <nav class="navlinks" aria-label="การนำทาง"><a href="#path">ขั้นตอนเรียน</a><a href="#tools">เครื่องมือ</a><a href="#builder">สร้างโจทย์</a><a class="outline" href="/">หน้าหลักเดิม ↗</a></nav>
+ <nav class="navlinks" aria-label="การนำทาง"><a href="#categories">หมวดเรียน</a><a href="#path">ขั้นตอนเรียน</a><a href="#tools">เครื่องมือ</a><a href="#builder">สร้างโจทย์</a><a class="outline" href="/">หน้าหลักเดิม ↗</a></nav>
 </header>
 <main class="wrap">
 <section class="hero" aria-labelledby="hero-title">
@@ -30,9 +32,16 @@
  <h1 id="hero-title">จากคนใช้ระบบ<br>สู่คนสร้าง <em>Web App</em> ของตัวเอง</h1>
  <p>ศูนย์รวมการเรียนรู้และลงมือสร้างระบบด้วย AI ในที่เดียว เริ่มจากโจทย์งานของคุณ แล้วใช้ AI ช่วยออกแบบ สร้างฟอร์ม จัดเก็บข้อมูล ทำ Dashboard และเปิดใช้งานจริง</p>
  <div class="chips"><span class="chip">📅 เสาร์ 28 พฤศจิกายน 2569</span><span class="chip">🕘 09.00–16.00 น.</span><span class="chip">📍 Miracle Café บางละมุง</span><span class="chip">💸 990 บาท/คน</span></div>
- <div class="actions"><a class="btn accent" href="#builder">✨ เริ่มสร้างโจทย์แอปของฉัน</a><a class="btn primary" href="https://line.me/ti/p/gKI_G19vaU" target="_blank" rel="noopener noreferrer">💬 สอบถาม / สมัครทาง LINE</a></div>
+ <div class="actions"><a class="btn accent" href="#categories">✨ เลือกหมวดการเรียนรู้</a><a class="btn primary" href="https://line.me/ti/p/gKI_G19vaU" target="_blank" rel="noopener noreferrer">💬 สอบถาม / สมัครทาง LINE</a></div>
  <div class="note">รวมอาหารกลางวันและเบรกเช้า–บ่าย · ไม่ต้องมีพื้นฐานเขียนโค้ด · ผู้เรียนลงมือทำจริง</div>
 </section>
+<section class="section" id="categories"><div class="section-head"><div><h2>เลือกหมวดการเรียนรู้</h2><p>เริ่มจากพื้นฐาน แล้วลงมือทำทีละขั้น หรือเลือกเครื่องมือที่ต้องการได้ทันที</p></div></div><div class="grid">
+<article class="card"><div class="card-icon">🌱</div><h3>01 · เริ่มต้นเรียนรู้</h3><p>ดูเส้นทางการเรียนและเตรียมเครื่องมือก่อนลงมือทำ</p><a href="#path">ดูขั้นตอนเรียน ↗</a><a href="#tools">เตรียมเครื่องมือ ↗</a></article>
+<article class="card"><div class="card-icon">💬</div><h3>02 · Prompt และคำสั่ง AI</h3><p>สร้างคำสั่งจากโจทย์จริง แล้วคัดลอกไปใช้งาน</p><a href="#builder">สร้างและคัดลอก Prompt ↗</a></article>
+<article class="card"><div class="card-icon">💻</div><h3>03 · AI App Creator</h3><p>สร้างฟอร์ม ฐานข้อมูล Dashboard และเปิดใช้จริง</p><a href="#path">ขั้นตอนสร้างแอป ↗</a><a href="#builder">เริ่มตั้งโจทย์ ↗</a></article>
+<article class="card"><div class="card-icon">🧰</div><h3>04 · คลังแอปและเครื่องมือ</h3><p>ทดลองผลงานจริงและเปิดเครื่องมือที่ใช้ในบทเรียน</p><a href="#showcase">คลังแอป ↗</a><a href="#tools">เครื่องมือ AI ↗</a></article>
+<article class="card"><div class="card-icon">🎓</div><h3>Safety App Academy</h3><p>ศูนย์หลักสูตรเดิม ข้อมูลรุ่นอบรมและกระบวนการรับสมัคร–ชำระเงินในระบบเดิม</p><a href="/academy/">เปิด Academy เดิม ↗</a><div class="smalltag">เชื่อมระบบ Google Apps Script เดิม</div></article><article class="card"><div class="card-icon">🧑‍🎓</div><h3>ห้องเรียนของฉัน</h3><p>ผู้ลงทะเบียนแล้วเข้าดูบทเรียน ความคืบหน้า และส่งลิงก์ผลงานของตัวเอง</p><a href="/ai-guide/class/">เข้าห้องเรียนของฉัน ↗</a><div class="smalltag">ยืนยันตัวตนด้วยรหัสลงทะเบียน + อีเมล/เบอร์โทรเดิม</div></article>
+</div></section>
 <section id="path" class="section">
  <div class="section-head"><div><h2>เส้นทางเรียนรู้ใน 1 วัน</h2><p>ใช้แนวทางจาก AI Safety App Builder รุ่นแรกเป็นฐาน และปรับให้ใช้กับงานทุกสายอาชีพ</p></div></div>
  <div class="steps">
@@ -41,15 +50,6 @@
  <article class="step"><div class="num">3</div><strong>สร้างฟอร์ม</strong><p>ออกแบบหน้ากรอกข้อมูลและการบันทึกลงฐานข้อมูล</p></article>
  <article class="step"><div class="num">4</div><strong>ทำ Dashboard</strong><p>สรุปข้อมูล ตรวจสอบสถานะ และทดสอบการใช้งาน</p></article>
  <article class="step"><div class="num">5</div><strong>เปิดใช้จริง</strong><p>เรียนรู้การ Deploy ทดสอบบนมือถือ และรับลิงก์แอป</p></article>
- </div>
-</section>
-<section class="section">
- <div class="section-head"><div><h2>ทางเข้าหลัก</h2><p>ลิงก์ระบบเดิมยังใช้ต่อ ไม่มีการสร้างฐานข้อมูลสมัครเรียนซ้ำ</p></div></div>
- <div class="grid">
- <article class="card"><div class="card-icon">🎓</div><h3>Safety App Academy</h3><p>ศูนย์หลักสูตรเดิม ข้อมูลรุ่นอบรมและกระบวนการรับสมัคร–ชำระเงินในระบบเดิม</p><a href="/academy/">เปิด Academy เดิม ↗</a><div class="smalltag">เชื่อมระบบ Google Apps Script เดิม</div></article>
- <article class="card"><div class="card-icon">🧠</div><h3>โจทย์และ Prompt</h3><p>กรอกความต้องการ แล้วสร้างคำสั่งสำหรับนำไปให้ ChatGPT หรือ Codex ช่วยทำแอป</p><a href="#builder">เปิดเครื่องมือสร้างโจทย์ ↗</a><div class="smalltag">ทำงานได้บนหน้านี้</div></article>
- <article class="card"><div class="card-icon">📱</div><h3>ทดลองแอปจริง</h3><p>ดูตัวอย่างแอปที่พัฒนาจากโจทย์งานจริง เพื่อใช้เป็นแรงบันดาลใจ</p><a href="#showcase">เปิดคลังตัวอย่าง ↗</a><div class="smalltag">ไม่แสดงข้อมูลผู้เรียนส่วนตัว</div></article>
- <article class="card"><div class="card-icon">🧑‍🎓</div><h3>ห้องเรียนของฉัน</h3><p>ผู้ลงทะเบียนแล้วเข้าดูบทเรียน ความคืบหน้า และส่งลิงก์ผลงานของตัวเอง</p><a href="/ai-guide/class/">เข้าห้องเรียนของฉัน ↗</a><div class="smalltag">ยืนยันตัวตนด้วยรหัสลงทะเบียน + อีเมล/เบอร์โทรเดิม</div></article>
  </div>
 </section>
 <section id="builder" class="section">
