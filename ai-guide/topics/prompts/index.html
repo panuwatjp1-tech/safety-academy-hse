@@ -20,4 +20,50 @@
 
 #categories .card a{display:inline-block;margin-top:8px}#categories .card{min-width:0}#categories{scroll-margin-top:12px}@media(max-width:600px){#categories .grid{grid-template-columns:1fr}#categories .card a{min-height:44px;display:flex;align-items:center}}
 .topic-goal{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.topic-goal strong{font-size:13px;color:var(--ink)}.topic-goal p{min-height:0;margin:5px 0 12px;overflow-wrap:anywhere}.lesson{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.lesson h4{margin:0 0 10px;font-size:15px}.lesson pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:13px;background:var(--light);padding:12px;border-radius:10px}.lesson .btn{width:100%;font-size:13px}.lesson p{min-height:0;margin:8px 0}.lesson-status{color:var(--mint)!important}[hidden]{display:none!important}body.topic-page #curriculum .grid{display:block;max-width:850px;margin:auto}body.topic-page #curriculum .card{padding:clamp(18px,4vw,32px)}body.topic-page #curriculum .section-head{margin-top:20px}body.topic-page #curriculum .lesson pre{font-size:15px;line-height:1.8}body.topic-page #curriculum .lesson .btn{width:auto;min-width:160px}@media(max-width:560px){body.topic-page #curriculum .lesson .btn{width:100%}} </style>
-</head><body class="topic-page"><header class="wrap nav"><a class="identity" href="/ai-guide/"><span class="mark">AI</span><span>ภนว | AI Guide</span></a></header><main class="wrap"><section id="curriculum" class="section"><div class="actions"><a class="btn secondary" href="/ai-guide/#categories">← กลับเมนูหลัก</a></div><div class="section-head"><h2>Prompt Library</h2></div><div class="grid"><article class="card" id="topic-prompts"><div class="card-icon">💬</div><h3>Prompt Library</h3><p>คลังคำสั่งพร้อมใช้ ค้นหา แก้ไข และคัดลอก<br>ฝึกเขียนคำสั่งจากโจทย์จริง</p><a href="/ai-guide/#builder">ทดลองสร้าง Prompt ↗</a><br><div class="topic-goal"><strong>เป้าหมายการพัฒนา</strong><p>สร้างคลัง Prompt ต้นฉบับ แยกหมวด ค้นหา แก้ไข และคัดลอกได้</p><strong>ผลลัพธ์ที่คาดหวัง</strong><p>เขียนและปรับคำสั่งให้ตรงกับงานจริงได้</p></div><div class="lesson"><h4>บทเรียนตัวอย่าง: สร้างคำสั่งจากโจทย์จริง</h4><p><strong>เครื่องมือ:</strong> ChatGPT</p><pre id="prompt-prompts">ช่วยสร้าง Prompt สำหรับงาน [งาน] โดยกำหนดบทบาท เป้าหมาย ข้อมูลนำเข้า ข้อจำกัด รูปแบบผลลัพธ์ และเกณฑ์ตรวจสอบ พร้อมตัวอย่างหนึ่งชุด ห้ามสมมติข้อมูลที่ไม่มี</pre><button type="button" class="btn secondary lesson-copy" data-prompt="prompt-prompts">📋 คัดลอก Prompt</button><p class="lesson-status" role="status"></p><p><strong>ลงมือทำ:</strong> แทนที่งาน แล้วทดลองใช้ Prompt ที่ได้</p><p><strong>เกณฑ์ตรวจผล:</strong> ได้คำสั่งที่นำกลับมาใช้ซ้ำได้</p></div><div class="smalltag">โครงหัวข้อ · เตรียมพัฒนาบทเรียน</div></article></div></section></main><script>document.querySelectorAll('.lesson-copy').forEach(function(b){b.addEventListener('click',async function(){var t=document.getElementById(b.dataset.prompt).textContent;var status=b.nextElementSibling;try{await navigator.clipboard.writeText(t);status.textContent='คัดลอกแล้ว พร้อมนำไปใช้'}catch(e){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();status.textContent=ok?'คัดลอกแล้ว พร้อมนำไปใช้':'กรุณาเลือกข้อความเพื่อคัดลอก'}})})</script></body></html>
+</head><body class="topic-page"><header class="wrap nav"><a class="identity" href="/ai-guide/"><span class="mark">AI</span><span>ภนว | AI Guide</span></a></header><main class="wrap"><section id="curriculum" class="section"><div class="actions"><a class="btn secondary" href="/ai-guide/#categories">← กลับเมนูหลัก</a></div><div class="section-head"><h2>Prompt Library</h2></div><div class="grid"><article class="card" id="topic-prompts"><div class="card-icon">💬</div><h3>Prompt Library</h3><p>คลังคำสั่งพร้อมใช้ ค้นหา แก้ไข และคัดลอก<br>ฝึกเขียนคำสั่งจากโจทย์จริง</p><a href="#builder">ทดลองสร้าง Prompt ↗</a><br><div class="topic-goal"><strong>เป้าหมายการพัฒนา</strong><p>สร้างคลัง Prompt ต้นฉบับ แยกหมวด ค้นหา แก้ไข และคัดลอกได้</p><strong>ผลลัพธ์ที่คาดหวัง</strong><p>เขียนและปรับคำสั่งให้ตรงกับงานจริงได้</p></div><div class="lesson"><h4>บทเรียนตัวอย่าง: สร้างคำสั่งจากโจทย์จริง</h4><p><strong>เครื่องมือ:</strong> ChatGPT</p><pre id="prompt-prompts">ช่วยสร้าง Prompt สำหรับงาน [งาน] โดยกำหนดบทบาท เป้าหมาย ข้อมูลนำเข้า ข้อจำกัด รูปแบบผลลัพธ์ และเกณฑ์ตรวจสอบ พร้อมตัวอย่างหนึ่งชุด ห้ามสมมติข้อมูลที่ไม่มี</pre><button type="button" class="btn secondary lesson-copy" data-prompt="prompt-prompts">📋 คัดลอก Prompt</button><p class="lesson-status" role="status"></p><p><strong>ลงมือทำ:</strong> แทนที่งาน แล้วทดลองใช้ Prompt ที่ได้</p><p><strong>เกณฑ์ตรวจผล:</strong> ได้คำสั่งที่นำกลับมาใช้ซ้ำได้</p></div><div class="smalltag">โครงหัวข้อ · เตรียมพัฒนาบทเรียน</div></article></div></section><section id="builder" class="section"><div class="actions"><a class="btn secondary" href="#curriculum">↑ กลับบทเรียนเดิม</a></div>
+ <div class="section-head"><div><h2>เครื่องมือช่วยตั้งโจทย์ Web App</h2><p>นักเรียนเริ่มตรงนี้ได้เลย ไม่ต้องรู้ศัพท์เทคนิคหรือเขียนโค้ด</p></div></div>
+ <div class="builder">
+ <form class="formcol" id="briefForm">
+  <h3>📝 บอก AI ว่าอยากสร้างอะไร</h3><p>กรอกตามงานจริงของตัวเอง แล้วคัดลอกคำสั่งไปใช้กับ ChatGPT หรือ Codex</p>
+  <label class="field"><span>ประเภทงาน</span><select id="track"><option value="งานความปลอดภัย">⛑️ งานความปลอดภัย</option><option value="ร้านกาแฟ/ร้านอาหาร">☕ ร้านกาแฟ/ร้านอาหาร</option><option value="บัญชีรายรับรายจ่าย">💰 บัญชีรายรับรายจ่าย</option><option value="งานขนส่ง">🚚 งานขนส่ง</option><option value="งานบุคคล HR">👥 งานบุคคล HR</option><option value="ร้านค้าและสต็อก">📦 ร้านค้าและสต็อก</option><option value="งานอื่นๆ">💡 งานอื่น ๆ</option></select></label>
+  <label class="field"><span>ชื่อแอปที่อยากสร้าง</span><input id="appName" maxlength="100" placeholder="เช่น ระบบตรวจความปลอดภัยประจำวัน" required></label>
+  <label class="field"><span>ใครจะใช้แอปนี้</span><input id="audience" maxlength="180" placeholder="เช่น พนักงานหน้างานและหัวหน้างาน" required></label>
+  <label class="field"><span>อยากให้แอปทำอะไรได้บ้าง</span><textarea id="features" maxlength="1100" placeholder="เช่น เพิ่มรายการตรวจ, แนบรูป, ดูรายงาน, ค้นหาข้อมูล" required></textarea></label>
+  <label class="field"><span>ข้อมูลที่จะบันทึก (ถ้ามี)</span><textarea id="fields" maxlength="850" placeholder="เช่น วันที่, ชื่อผู้ตรวจ, สถานที่, ผลตรวจ"></textarea></label>
+  <button type="submit" class="btn dark">✨ สร้างคำสั่งให้ AI</button>
+ </form>
+ <div class="outputcol">
+  <h3>🤖 คำสั่งพร้อมใช้งาน</h3><p>ปรับรายละเอียดทางซ้ายแล้วกดสร้างคำสั่ง ข้อความนี้ไม่ถูกส่งไปเก็บในฐานข้อมูล</p>
+  <div class="sample" id="promptText" aria-live="polite">กรอกชื่อแอป ผู้ใช้งาน และความสามารถที่ต้องการ แล้วกด “สร้างคำสั่งให้ AI”</div>
+  <div class="builder-actions"><button type="button" class="btn primary" id="copyBtn">📋 คัดลอกคำสั่ง</button><a class="btn secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">เปิด ChatGPT ↗</a><a class="btn secondary" href="https://chatgpt.com/codex" target="_blank" rel="noopener noreferrer">เปิด Codex ↗</a></div>
+  <div class="status" id="copyStatus" aria-live="polite"></div>
+ </div>
+ </div>
+</section></main><script>document.querySelectorAll('.lesson-copy').forEach(function(b){b.addEventListener('click',async function(){var t=document.getElementById(b.dataset.prompt).textContent;var status=b.nextElementSibling;try{await navigator.clipboard.writeText(t);status.textContent='คัดลอกแล้ว พร้อมนำไปใช้'}catch(e){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();var ok=document.execCommand('copy');a.remove();status.textContent=ok?'คัดลอกแล้ว พร้อมนำไปใช้':'กรุณาเลือกข้อความเพื่อคัดลอก'}})})</script><script>
+(function(){
+  "use strict";
+  var form=document.getElementById("briefForm");
+  var output=document.getElementById("promptText");
+  var status=document.getElementById("copyStatus");
+  form.addEventListener("submit",function(e){
+    e.preventDefault();
+    if(!form.reportValidity())return;
+    var v=function(id){return document.getElementById(id).value.trim()};
+    var text="งาน: ช่วยออกแบบและพัฒนา Web App ชื่อ \""+v("appName")+"\" ให้ใช้กับ"+v("track")+"\n\n"+
+      "บริบท:\n- ผู้ใช้งาน: "+v("audience")+"\n- งานที่ต้องทำ: "+v("features")+"\n"+
+      "- ข้อมูลที่ต้องบันทึก: "+(v("fields")||"ให้ช่วยเสนอข้อมูลที่จำเป็น พร้อมอธิบายเหตุผล")+"\n\n"+
+      "รูปแบบผลลัพธ์:\n1. สรุปปัญหาและขอบเขตระบบอย่างเข้าใจง่าย\n2. ออกแบบหน้าจอบนมือถือและคอมพิวเตอร์\n3. ออกแบบฟอร์มและโครงสร้างฐานข้อมูลที่จำเป็น\n4. อธิบายการทำงานของระบบและ Dashboard\n5. สร้างโค้ดหรือขั้นตอนลงมือทำทีละส่วนอย่างชัดเจน\n6. บอกวิธีทดสอบและนำระบบขึ้นออนไลน์\n\n"+
+      "เงื่อนไข:\n- ผู้ใช้ไม่ใช่โปรแกรมเมอร์ กรุณาอธิบายเป็นภาษาไทยเข้าใจง่าย\n- ให้เริ่มจากระบบขนาดเล็กที่ใช้งานได้ก่อน\n- ใช้ข้อมูลตัวอย่างในการสาธิต หลีกเลี่ยงข้อมูลส่วนตัวจริง\n- อย่าลบหรือแก้ระบบที่มีอยู่โดยไม่ได้รับคำสั่ง\n- หากต้องเลือกเครื่องมือหรือฐานข้อมูล ให้เสนอวิธีที่เริ่มต้นง่ายก่อน";
+    output.textContent=text;status.textContent="สร้างคำสั่งแล้ว พร้อมคัดลอกไปใช้";
+  });
+  document.getElementById("copyBtn").addEventListener("click",async function(){
+    var text=output.textContent;
+    if(!text||text.indexOf("กรอกชื่อแอป")===0){status.textContent="กรอกข้อมูลและกดสร้างคำสั่งก่อนครับ";return}
+    try{
+      if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text)}
+      else{var el=document.createElement("textarea");el.value=text;el.style.position="fixed";el.style.opacity="0";document.body.appendChild(el);el.select();if(!document.execCommand("copy"))throw Error("Copy failed");el.remove()}
+      status.textContent="คัดลอกคำสั่งแล้ว เปิด ChatGPT หรือ Codex เพื่อวางข้อความได้เลย";
+    }catch(err){status.textContent="คัดลอกไม่สำเร็จ กรุณาเลือกข้อความด้านบนเพื่อคัดลอกด้วยตัวเอง"}
+  });
+})();
+</script></body></html>
